@@ -1,0 +1,12 @@
+# The request blob is decoded in place, on the dedicated RPC thread stack, so it
+# is statically sized to the largest wire blob any feature accepts (macros: 1624B).
+# CONFIG_ZMK_STUDIO_TORABO_TUNNEL_BLOB_MAX_SIZE collapses to a few bytes when the
+# tunnel is disabled, so a build without it keeps the stock zmk_studio_Request size.
+zmk.torabo.TunnelRequest.blob max_size:@CONFIG_ZMK_STUDIO_TORABO_TUNNEL_BLOB_MAX_SIZE@
+
+# The response blob is intentionally left as a nanopb callback field: a
+# zmk_studio_Response is also built on stacks other than the RPC thread's (see the
+# notification path in studio/rpc.c), so it must stay small.
+
+# Notifications only ever carry a single live_feed record (16B today).
+zmk.torabo.TunnelNotification.blob max_size:64

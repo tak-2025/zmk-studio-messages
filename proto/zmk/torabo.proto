@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package zmk.torabo;
+
+// Generic "tunnel" transport for torabo-tsuki specific settings.
+//
+// The payload (`blob`) is byte-identical to the wire format already used by the
+// custom BLE GATT services, so the host side codecs are shared between the BLE
+// and the RPC (USB/serial) paths. Adding a new feature never requires a change
+// to this file: only a new `feature_id` value.
+enum TunnelOp {
+    ZMK_TORABO_TUNNEL_OP_READ = 0;
+    ZMK_TORABO_TUNNEL_OP_WRITE = 1;
+    ZMK_TORABO_TUNNEL_OP_SUBSCRIBE = 2;
+    ZMK_TORABO_TUNNEL_OP_UNSUBSCRIBE = 3;
+}
+
+enum TunnelStatus {
+    ZMK_TORABO_TUNNEL_STATUS_OK = 0;
+    ZMK_TORABO_TUNNEL_STATUS_UNSUPPORTED_FEATURE = 1;
+    ZMK_TORABO_TUNNEL_STATUS_INVALID = 2;
+    ZMK_TORABO_TUNNEL_STATUS_ERROR = 3;
+}
+
+message TunnelRequest {
+    uint32 feature_id = 1;
+    TunnelOp op = 2;
+    bytes blob = 3;
+}
+
+message TunnelResponse {
+    TunnelStatus status = 1;
+    bytes blob = 2;
+}
+
+message TunnelNotification {
+    uint32 feature_id = 1;
+    bytes blob = 2;
+}
+
+message Request {
+    oneof request_type {
+        TunnelRequest tunnel = 1;
+    }
+}
+
+message Response {
+    oneof response_type {
+        TunnelResponse tunnel = 1;
+    }
+}
+
+message Notification {
+    oneof notification_type {
+        TunnelNotification tunnel = 1;
+    }
+}
